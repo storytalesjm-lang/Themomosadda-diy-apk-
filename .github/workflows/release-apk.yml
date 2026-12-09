@@ -30,6 +30,12 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
       - name: Restore debug keystore for Firebase & Google Sign-In
         run: |
           if [ ! -f debug.keystore ]; then
@@ -78,8 +84,9 @@ jobs:
             Automated debug APK build for **THE MOMOS ADDA**.
 
             ### Direct APK Download
-            `https://github.com/${{ github.repository }}/releases/latest/download/TheMomosAdda-debug.apk`
+            https://github.com/storytalesjm-lang/Themomosadda-diy-apk/releases/latest/download/TheMomosAdda-debug.apk
           files: TheMomosAdda-debug.apk
+          overwrite_files: true
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -88,4 +95,4 @@ jobs:
         run: |
           echo "### APK Build & Release Published" >> "$GITHUB_STEP_SUMMARY"
           echo "Permanent Direct Download URL:" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://github.com/${{ github.repository }}/releases/latest/download/TheMomosAdda-debug.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/storytalesjm-lang/Themomosadda-diy-apk/releases/latest/download/TheMomosAdda-debug.apk" >> "$GITHUB_STEP_SUMMARY"
