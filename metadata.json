@@ -1,0 +1,6 @@
+{
+  "name": "The Momos Adda",
+  "description": "WhatsApp automated ordering, Razorpay payment verification, and cafe admin dashboard for THE MOMOS ADDA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

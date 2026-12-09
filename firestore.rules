@@ -1,0 +1,262 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidCafeSettings(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.cafeName is string && data.cafeName.size() >= 1 && data.cafeName.size() <= 80 &&
+             data.phoneNumber is string && data.phoneNumber.size() >= 5 && data.phoneNumber.size() <= 20 &&
+             data.upiId is string && data.upiId.size() >= 3 && data.upiId.size() <= 80 &&
+             data.deliveryChargeInr is int && data.deliveryChargeInr >= 0 && data.deliveryChargeInr <= 500 &&
+             data.freeDeliveryAboveInr is int && data.freeDeliveryAboveInr >= 0 && data.freeDeliveryAboveInr <= 5000 &&
+             data.packagingChargeInr is int && data.packagingChargeInr >= 0 && data.packagingChargeInr <= 200 &&
+             data.acceptingOrders is bool &&
+             data.primaryLanguage in ['BILINGUAL', 'ENGLISH', 'HINDI'] &&
+             data.backendBaseUrl is string && data.backendBaseUrl.size() <= 300 &&
+             data.whatsappPhoneNumberId is string && data.whatsappPhoneNumberId.size() <= 60;
+    }
+
+    function isValidMenuCategory(cat) {
+      return cat in [
+        'Steam Momos',
+        'Fried Momos',
+        'Kurkure Momos',
+        'Tandoori Momos',
+        'Pizza',
+        'Burgers',
+        'Maggi',
+        'Pasta',
+        'French Fries',
+        'Cold Coffee',
+        'Shakes',
+        'Beverages'
+      ];
+    }
+
+    function isValidMenuItem(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.nameHindi is string && data.nameHindi.size() <= 80 &&
+             isValidMenuCategory(data.category) &&
+             data.description is string && data.description.size() <= 250 &&
+             data.priceInr is int && data.priceInr >= 1 && data.priceInr <= 10000 &&
+             data.veg is bool &&
+             data.available is bool &&
+             data.photoKey is string && data.photoKey.size() >= 1 && data.photoKey.size() <= 40 &&
+             data.customPhotoUri is string && data.customPhotoUri.size() <= 500;
+    }
+
+    function isValidCafeOrder(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 24 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.customerPhone is string && data.customerPhone.size() >= 5 && data.customerPhone.size() <= 20 &&
+             data.orderType in ['DELIVERY', 'PICKUP'] &&
+             data.deliveryAddress is string && data.deliveryAddress.size() <= 300 &&
+             data.specialInstructions is string && data.specialInstructions.size() <= 250 &&
+             data.itemsSummary is string && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 1000 &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 30 &&
+             data.items[0] is map &&
+             data.subtotalInr is int && data.subtotalInr >= 0 && data.subtotalInr <= 200000 &&
+             data.deliveryChargeInr is int && data.deliveryChargeInr >= 0 && data.deliveryChargeInr <= 1000 &&
+             data.packagingChargeInr is int && data.packagingChargeInr >= 0 && data.packagingChargeInr <= 1000 &&
+             data.grandTotalInr is int && data.grandTotalInr >= 1 && data.grandTotalInr <= 200000 &&
+             data.paymentMethod in ['UPI', 'GPAY', 'PHONEPE', 'PAYTM', 'RAZORPAY', 'COD', 'COUNTER'] &&
+             data.paymentStatus in ['PENDING', 'PAID', 'FAILED', 'REFUNDED'] &&
+             data.paymentVerificationSource in ['NONE', 'RAZORPAY_WEBHOOK', 'COUNTER_CASH', 'COD_CASH'] &&
+             data.razorpayPaymentLinkId is string && data.razorpayPaymentLinkId.size() <= 100 &&
+             data.razorpayPaymentLinkUrl is string && data.razorpayPaymentLinkUrl.size() <= 500 &&
+             data.orderStatus in ['RECEIVED', 'ACCEPTED', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'] &&
+             data.sourceChannel in ['WHATSAPP', 'ANDROID_KIOSK', 'WALK_IN'];
+    }
+
+    function isValidWhatsAppLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.orderNumber is string && data.orderNumber.size() <= 24 &&
+             data.recipientPhone is string && data.recipientPhone.size() >= 5 && data.recipientPhone.size() <= 20 &&
+             data.eventType in [
+               'WELCOME', 'MENU_CARD', 'ORDER_RECEIVED', 'PAYMENT_PENDING',
+               'PAYMENT_SUCCESS', 'ORDER_ACCEPTED', 'PREPARING', 'ORDER_READY',
+               'OUT_FOR_DELIVERY', 'ORDER_DELIVERED', 'ORDER_CANCELLED'
+             ] &&
+             data.messageBody is string && data.messageBody.size() >= 1 && data.messageBody.size() <= 2500 &&
+             data.deliveryState in ['QUEUED', 'SENT_VIA_CLOUD_API', 'SIMULATED_LOCAL', 'FAILED'];
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'cafeName', 'phoneNumber', 'upiId',
+                         'deliveryChargeInr', 'freeDeliveryAboveInr', 'packagingChargeInr',
+                         'acceptingOrders', 'primaryLanguage', 'backendBaseUrl',
+                         'whatsappPhoneNumberId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'cafeName', 'phoneNumber', 'upiId',
+                         'deliveryChargeInr', 'freeDeliveryAboveInr', 'packagingChargeInr',
+                         'acceptingOrders', 'primaryLanguage', 'backendBaseUrl',
+                         'whatsappPhoneNumberId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCafeSettings(incoming()) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+      allow update: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       isValidCafeSettings(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'cafeName', 'phoneNumber', 'upiId',
+                         'deliveryChargeInr', 'freeDeliveryAboveInr', 'packagingChargeInr',
+                         'acceptingOrders', 'primaryLanguage', 'backendBaseUrl',
+                         'whatsappPhoneNumberId', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+
+    match /users/{userId}/menu_items/{itemId} {
+      allow get: if isOwner(userId) && isValidId(itemId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'nameHindi', 'category', 'description',
+                         'priceInr', 'veg', 'available', 'photoKey', 'customPhotoUri',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'nameHindi', 'category', 'description',
+                         'priceInr', 'veg', 'available', 'photoKey', 'customPhotoUri',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMenuItem(incoming()) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+      allow update: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       isValidMenuItem(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'nameHindi', 'category', 'description',
+                         'priceInr', 'veg', 'available', 'photoKey', 'customPhotoUri',
+                         'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(itemId);
+    }
+
+    match /users/{userId}/orders/{orderId} {
+      allow get: if isOwner(userId) && isValidId(orderId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(orderId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'orderNumber', 'customerName', 'customerPhone',
+                         'orderType', 'deliveryAddress', 'specialInstructions',
+                         'itemsSummary', 'items', 'subtotalInr', 'deliveryChargeInr',
+                         'packagingChargeInr', 'grandTotalInr', 'paymentMethod',
+                         'paymentStatus', 'paymentVerificationSource',
+                         'razorpayPaymentLinkId', 'razorpayPaymentLinkUrl',
+                         'orderStatus', 'sourceChannel', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'orderNumber', 'customerName', 'customerPhone',
+                         'orderType', 'deliveryAddress', 'specialInstructions',
+                         'itemsSummary', 'items', 'subtotalInr', 'deliveryChargeInr',
+                         'packagingChargeInr', 'grandTotalInr', 'paymentMethod',
+                         'paymentStatus', 'paymentVerificationSource',
+                         'razorpayPaymentLinkId', 'razorpayPaymentLinkUrl',
+                         'orderStatus', 'sourceChannel', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCafeOrder(incoming()) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+      allow update: if isOwner(userId) &&
+                       isValidId(orderId) &&
+                       isValidCafeOrder(incoming()) &&
+                       existing().orderStatus != 'CANCELLED' &&
+                       incoming().userId == existing().userId &&
+                       incoming().orderNumber == existing().orderNumber &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (existing().orderStatus != 'DELIVERED' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['orderStatus', 'updatedAt'])) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'paymentStatus', 'paymentVerificationSource',
+                           'razorpayPaymentLinkId', 'razorpayPaymentLinkUrl', 'updatedAt'
+                         ]) ||
+                         (existing().orderStatus != 'DELIVERED' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'orderStatus', 'paymentStatus', 'paymentVerificationSource', 'updatedAt'
+                          ]))
+                       );
+      allow delete: if false;
+    }
+
+    match /users/{userId}/whatsapp_logs/{logId} {
+      allow get: if isOwner(userId) && isValidId(logId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'orderNumber', 'recipientPhone',
+                         'eventType', 'messageBody', 'deliveryState',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'orderNumber', 'recipientPhone',
+                         'eventType', 'messageBody', 'deliveryState',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidWhatsAppLog(incoming()) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+      allow update: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       isValidWhatsAppLog(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['deliveryState', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(logId);
+    }
+  }
+}

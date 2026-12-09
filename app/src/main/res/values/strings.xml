@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">The Momos Adda</string>
+    <string name="brand_tagline">Delicious Momos, Pizza, Burgers &amp; More</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_subtitle">Sign in as the cafe owner to manage live WhatsApp orders, menu prices, Razorpay payments, and bill printing.</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_menu">Menu</string>
+    <string name="nav_bot">Order &amp; Bot</string>
+    <string name="nav_sales">Sales &amp; Setup</string>
+</resources>

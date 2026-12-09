@@ -1,0 +1,16 @@
+{
+  "name": "the-momos-adda-backend",
+  "version": "1.0.0",
+  "description": "Official WhatsApp Business Cloud API & Razorpay webhook backend for THE MOMOS ADDA",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/backend.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.1.0",
+    "razorpay": "^2.9.6"
+  }
+}

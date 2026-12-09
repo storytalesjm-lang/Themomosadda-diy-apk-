@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "CafeSettings": {
+      "title": "CafeSettings",
+      "description": "Configuration for THE MOMOS ADDA cafe, delivery fees, UPI ID, and WhatsApp/backend integration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "cafeName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "upiId": { "type": "string" },
+        "deliveryChargeInr": { "type": "integer" },
+        "freeDeliveryAboveInr": { "type": "integer" },
+        "packagingChargeInr": { "type": "integer" },
+        "acceptingOrders": { "type": "boolean" },
+        "primaryLanguage": { "type": "string", "enum": ["BILINGUAL", "ENGLISH", "HINDI"] },
+        "backendBaseUrl": { "type": "string" },
+        "whatsappPhoneNumberId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "cafeName",
+        "phoneNumber",
+        "upiId",
+        "deliveryChargeInr",
+        "freeDeliveryAboveInr",
+        "packagingChargeInr",
+        "acceptingOrders",
+        "primaryLanguage",
+        "backendBaseUrl",
+        "whatsappPhoneNumberId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Digital menu item for THE MOMOS ADDA across all 12 categories.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "nameHindi": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Steam Momos",
+            "Fried Momos",
+            "Kurkure Momos",
+            "Tandoori Momos",
+            "Pizza",
+            "Burgers",
+            "Maggi",
+            "Pasta",
+            "French Fries",
+            "Cold Coffee",
+            "Shakes",
+            "Beverages"
+          ]
+        },
+        "description": { "type": "string" },
+        "priceInr": { "type": "integer" },
+        "veg": { "type": "boolean" },
+        "available": { "type": "boolean" },
+        "photoKey": { "type": "string" },
+        "customPhotoUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "nameHindi",
+        "category",
+        "description",
+        "priceInr",
+        "veg",
+        "available",
+        "photoKey",
+        "customPhotoUri",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CafeOrder": {
+      "title": "CafeOrder",
+      "description": "Customer order placed via WhatsApp Cloud API or in-app ordering counter.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "orderType": { "type": "string", "enum": ["DELIVERY", "PICKUP"] },
+        "deliveryAddress": { "type": "string" },
+        "specialInstructions": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "items": { "type": "array" },
+        "subtotalInr": { "type": "integer" },
+        "deliveryChargeInr": { "type": "integer" },
+        "packagingChargeInr": { "type": "integer" },
+        "grandTotalInr": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "GPAY", "PHONEPE", "PAYTM", "RAZORPAY", "COD", "COUNTER"] },
+        "paymentStatus": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "REFUNDED"] },
+        "paymentVerificationSource": { "type": "string", "enum": ["NONE", "RAZORPAY_WEBHOOK", "COUNTER_CASH", "COD_CASH"] },
+        "razorpayPaymentLinkId": { "type": "string" },
+        "razorpayPaymentLinkUrl": { "type": "string" },
+        "orderStatus": { "type": "string", "enum": ["RECEIVED", "ACCEPTED", "PREPARING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"] },
+        "sourceChannel": { "type": "string", "enum": ["WHATSAPP", "ANDROID_KIOSK", "WALK_IN"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "orderNumber",
+        "customerName",
+        "customerPhone",
+        "orderType",
+        "deliveryAddress",
+        "specialInstructions",
+        "itemsSummary",
+        "items",
+        "subtotalInr",
+        "deliveryChargeInr",
+        "packagingChargeInr",
+        "grandTotalInr",
+        "paymentMethod",
+        "paymentStatus",
+        "paymentVerificationSource",
+        "razorpayPaymentLinkId",
+        "razorpayPaymentLinkUrl",
+        "orderStatus",
+        "sourceChannel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WhatsAppMessageLog": {
+      "title": "WhatsAppMessageLog",
+      "description": "Audit log of automated WhatsApp messages sent for lifecycle events.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "recipientPhone": { "type": "string" },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "WELCOME",
+            "MENU_CARD",
+            "ORDER_RECEIVED",
+            "PAYMENT_PENDING",
+            "PAYMENT_SUCCESS",
+            "ORDER_ACCEPTED",
+            "PREPARING",
+            "ORDER_READY",
+            "OUT_FOR_DELIVERY",
+            "ORDER_DELIVERED",
+            "ORDER_CANCELLED"
+          ]
+        },
+        "messageBody": { "type": "string" },
+        "deliveryState": { "type": "string", "enum": ["QUEUED", "SENT_VIA_CLOUD_API", "SIMULATED_LOCAL", "FAILED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "orderNumber",
+        "recipientPhone",
+        "eventType",
+        "messageBody",
+        "deliveryState",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CafeSettings" },
+      "description": "Owner cafe settings and delivery charges"
+    },
+    "/users/{userId}/menu_items/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Menu items managed by the cafe owner"
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/CafeOrder" },
+      "description": "Incoming and historical orders for THE MOMOS ADDA"
+    },
+    "/users/{userId}/whatsapp_logs/{logId}": {
+      "schema": { "$ref": "#/entities/WhatsAppMessageLog" },
+      "description": "Automated WhatsApp message log entries"
+    }
+  }
+}
